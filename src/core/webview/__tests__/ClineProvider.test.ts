@@ -15,7 +15,58 @@ import { Task, TaskOptions } from "../../task/Task"
 // Mock setup must come before imports
 jest.mock("../../prompts/sections/custom-instructions")
 
-jest.mock("vscode")
+jest.mock("vscode", () => ({
+	ExtensionContext: jest.fn(),
+	OutputChannel: jest.fn(),
+	WebviewView: jest.fn(),
+	Uri: {
+		joinPath: jest.fn(),
+		file: jest.fn(),
+	},
+	CodeActionKind: {
+		QuickFix: { value: "quickfix" },
+		RefactorRewrite: { value: "refactor.rewrite" },
+	},
+	window: {
+		showInformationMessage: jest.fn(),
+		showErrorMessage: jest.fn(),
+	},
+	workspace: {
+		getConfiguration: jest.fn().mockReturnValue({
+			get: jest.fn().mockReturnValue([]),
+			update: jest.fn(),
+		}),
+		onDidChangeConfiguration: jest.fn().mockImplementation(() => ({
+			dispose: jest.fn(),
+		})),
+		onDidSaveTextDocument: jest.fn(() => ({ dispose: jest.fn() })),
+		onDidChangeTextDocument: jest.fn(() => ({ dispose: jest.fn() })),
+		onDidOpenTextDocument: jest.fn(() => ({ dispose: jest.fn() })),
+		onDidCloseTextDocument: jest.fn(() => ({ dispose: jest.fn() })),
+	},
+	commands: {
+		registerCommand: jest.fn(),
+		executeCommand: jest.fn(),
+	},
+	env: {
+		uriScheme: "vscode",
+		language: "en",
+		uiKind: 1, // kilocode_change Desktop
+	},
+	ExtensionMode: {
+		Production: 1,
+		Development: 2,
+		Test: 3,
+	},
+	// kilocode_change start
+	UIKind: {
+		1: "Desktop",
+		2: "Web",
+		Desktop: 1,
+		Web: 2,
+	},
+	// kilocode_change end
+}))
 
 jest.mock("delay")
 
